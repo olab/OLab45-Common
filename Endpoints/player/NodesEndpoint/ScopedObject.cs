@@ -50,7 +50,16 @@ public partial class NodesEndpoint : OLabEndpoint
       GetDbContext(),
       GetWikiProvider(),
       _fileStorageModule );
-    await phys.LoadScopedObjectsFromDatabaseAsync( Constants.ScopeLevelNode, node.Id );
+
+    //await phys.LoadScopedObjectsFromDatabaseAsync( Constants.ScopeLevelNode, node.Id );
+    var serverPhys = new ScopedObjects(
+      GetLogger(),
+      GetDbContext(),
+      GetWikiProvider(),
+      _fileStorageModule );
+
+    await serverPhys.LoadScopedObjectsFromDatabaseAsync( Constants.ScopeLevelServer, 1 );
+    phys.CountersPhys.AddRange( serverPhys.CountersPhys );
 
     phys.ConstantsPhys.Add( new SystemConstants
     {
