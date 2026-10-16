@@ -41,7 +41,7 @@ public partial class ScopedObjects
     string scopeLevel,
     uint id)
   {
-    _logger.LogInformation( $"  Reading scope {scopeLevel} {id} from database" );
+    _logger.LogInformation( $"  Reading dynamic scope {scopeLevel} {id} from database" );
 
     var phys = await LoadDynamicFromDatabaseAsync( scopeLevel, id );
     Combine( phys );
@@ -216,8 +216,8 @@ public partial class ScopedObjects
       x.ImageableType == scopeLevel && x.ImageableId == id ).ToListAsync() );
 
     // ask the module to add appropriate URLs to files
-    if ( _fileStorageModule != null )
-      _fileStorageModule.AttachUrls( items );
+    //if ( _fileStorageModule != null )
+    //  _fileStorageModule.AttachUrls( items );
 
     if ( items.Count > 0 )
       _logger.LogInformation( $"  script read {items.Count}" );

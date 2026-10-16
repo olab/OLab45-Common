@@ -12,4 +12,5 @@ public class ScriptsFullDto : ScriptsDto
   public string Wiki { get; set; }
   public string OriginUrl { get; set; }
   public string HostName { get; set; }
+
 }
