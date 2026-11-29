@@ -100,25 +100,25 @@ public abstract class OLabFileStorageModule : IFileStorageModule
 
   }
 
-  public void AttachUrls(SystemScripts item)
-  {
-    var scopeFolder = GetScopedFolderName(
-      item.ImageableType,
-      item.ImageableId );
+  //public void AttachUrls(SystemScripts item)
+  //{
+  //  var scopeFolder = GetScopedFolderName(
+  //    item.ImageableType,
+  //    item.ImageableId );
 
-    var filePath = BuildPath( FilesRoot, scopeFolder, item.Source );
+  //  var filePath = BuildPath( FilesRoot, scopeFolder, item.Source );
 
-    if ( FileExists( filePath ) )
-    {
-      item = UpdateUrlPath(
-        scopeFolder,
-        item
-      );
+  //  if ( FileExists( filePath ) )
+  //  {
+  //    item = UpdateUrlPath(
+  //      scopeFolder,
+  //      item
+  //    );
 
-      logger.LogInformation( $"  file '{item.Name}' mapped to url '{item.OriginUrl}'" );
-    }
+  //    logger.LogInformation( $"  file '{item.Name}' mapped to url '{item.OriginUrl}'" );
+  //  }
 
-  }
+  //}
 
   /// <summary>
   /// Attach browseable URLS for system files
@@ -149,26 +149,26 @@ public abstract class OLabFileStorageModule : IFileStorageModule
   /// Attach browseable URLS for system files
   /// </summary>
   /// <param name="items">List of system files objects to enhance</param>
-  public void AttachUrls(IList<SystemScripts> items)
-  {
-    if ( items.Count == 0 )
-      return;
+  //public void AttachUrls(IList<SystemScripts> items)
+  //{
+  //  if ( items.Count == 0 )
+  //    return;
 
-    logger.LogInformation( $"Attaching URLs for {items.Count} file records" );
+  //  logger.LogInformation( $"Attaching URLs for {items.Count} file records" );
 
-    foreach ( var item in items )
-    {
-      try
-      {
-        AttachUrls( item );
-      }
-      catch ( Exception ex )
-      {
-        logger.LogError( ex, $"AttachUrls error on '{item.Name}' id = {item.Id}" );
-      }
+  //  foreach ( var item in items )
+  //  {
+  //    try
+  //    {
+  //      AttachUrls( item );
+  //    }
+  //    catch ( Exception ex )
+  //    {
+  //      logger.LogError( ex, $"AttachUrls error on '{item.Name}' id = {item.Id}" );
+  //    }
 
-    }
-  }
+  //  }
+  //}
 
   public abstract Task<bool> CopyFolderToArchiveAsync(
     ZipArchive archive,

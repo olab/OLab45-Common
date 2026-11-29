@@ -16,8 +16,8 @@ public interface IFileStorageModule
   void AttachUrls(
     IList<SystemFiles> items);
 
-  void AttachUrls(
-    IList<SystemScripts> items);
+  //void AttachUrls(
+  //  IList<SystemScripts> items);
 
   void AttachUrls(
     SystemFiles item);
