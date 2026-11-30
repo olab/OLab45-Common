@@ -15,35 +15,37 @@ namespace OLab.Api.Endpoints.Player;
 
 public partial class NodesEndpoint : OLabEndpoint
 {
-  public async Task<Dto.ScopedObjectsDto> GetScopedObjectsRawAsync(
+  //public async Task<Dto.ScopedObjectsDto> GetScopedObjectsRawAsync(
+  //  uint nodeId,
+  //  IOLabAuthorization auth,
+  //  Dictionary<string, IEnumerable<string>> headers)
+  //{
+  //  GetLogger().LogInformation( $"NodesController.GetScopedObjectsRawAsync(uint nodeId={nodeId})" );
+  //  return await GetScopedObjectsAsync( nodeId, auth, headers, false );
+  //}
+
+  public async Task<Dto.ScopedObjectsDto> GetScopedObjectsAsync(
+    uint mapId,
     uint nodeId,
     IOLabAuthorization auth,
     Dictionary<string, IEnumerable<string>> headers)
   {
-    GetLogger().LogInformation( $"NodesController.GetScopedObjectsRawAsync(uint nodeId={nodeId})" );
-    return await GetScopedObjectsAsync( nodeId, auth, headers, false );
+    GetLogger().LogInformation( $"NodesController.GetScopedObjectsAsync(uint mapId={mapId}, uint nodeId={nodeId})" );
+    return await GetScopedObjectsAsync( mapId, nodeId, auth, headers, true );
   }
 
   public async Task<Dto.ScopedObjectsDto> GetScopedObjectsAsync(
+    uint mapId,
     uint nodeId,
-    IOLabAuthorization auth,
-    Dictionary<string, IEnumerable<string>> headers)
-  {
-    GetLogger().LogInformation( $"NodesController.GetScopedObjectsAsync(uint nodeId={nodeId})" );
-    return await GetScopedObjectsAsync( nodeId, auth, headers, true );
-  }
-
-  public async Task<Dto.ScopedObjectsDto> GetScopedObjectsAsync(
-    uint id,
     IOLabAuthorization auth,
     Dictionary<string, IEnumerable<string>> headers,
     bool enableWikiTranslation)
   {
-    GetLogger().LogInformation( $"NodesController.GetScopedObjectsAsync(uint nodeId={id})" );
+    GetLogger().LogInformation( $"NodesController.GetScopedObjectsAsync(uint mapId={mapId}, uint nodeId={nodeId})" );
 
-    var node = GetSimple( GetDbContext(), id );
+    var node = GetSimple( GetDbContext(), mapId, nodeId );
     if ( node == null )
-      throw new OLabObjectNotFoundException( Constants.ScopeLevelNode, id );
+      throw new OLabObjectNotFoundException( Constants.ScopeLevelNode, nodeId );
 
     var phys = new ScopedObjects(
       GetLogger(),

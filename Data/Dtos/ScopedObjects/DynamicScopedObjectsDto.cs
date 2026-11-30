@@ -60,8 +60,6 @@ public class DynamicScopedObjectsDto
   [JsonProperty( "checksum" )]
   public string Checksum { get; set; }
 
-  //[JsonProperty( "counters" )]
-  //public CounterDynamicScopedObjects Counters { get; set; }
   [JsonProperty( "counters" )]
   public List<CountersDto> Counters { get; set; }
 
