@@ -63,6 +63,9 @@ public partial class SessionEndpoint : OLabEndpoint
         .Include( session => session.UserSessiontraces )
         .FirstOrDefaultAsync( x => x.Uuid == sessionUuid );
 
+      if ( session == null )
+        return sessionStats;
+
       var firstSessionEntry = session.UserSessiontraces.Min( x => x.DateStamp );
       if ( firstSessionEntry.HasValue )
         sessionStats.SessionStart = Conversions.GetTime( firstSessionEntry.Value );
