@@ -3,9 +3,9 @@ using Microsoft.EntityFrameworkCore;
 using OLab.Access.Interfaces;
 using OLab.Api.Data.Exceptions;
 using OLab.Api.Model;
-using OLab.Api.Utils;
 using OLab.Common.Contracts;
 using OLab.Common.Interfaces;
+using OLab.Common.Utils;
 using OLab.Data.Dtos.Session;
 using OLab.Data.Mappers;
 using System;
@@ -62,6 +62,9 @@ public partial class SessionEndpoint : OLabEndpoint
       var session = await GetDbContext().UserSessions
         .Include( session => session.UserSessiontraces )
         .FirstOrDefaultAsync( x => x.Uuid == sessionUuid );
+
+      if ( session == null )
+        return sessionStats;
 
       var firstSessionEntry = session.UserSessiontraces.Min( x => x.DateStamp );
       if ( firstSessionEntry.HasValue )

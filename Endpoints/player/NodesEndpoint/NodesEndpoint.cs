@@ -1,12 +1,12 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using OLab.Access.Interfaces;
-using OLab.Api.Common.Exceptions;
+using OLab.Common.Exceptions;
 using OLab.Api.Data.Exceptions;
 using OLab.Api.Dto;
 using OLab.Api.Model;
-using OLab.Api.Utils;
 using OLab.Common.Interfaces;
+using OLab.Common.Utils;
 using OLab.Data.Interface;
 using System;
 using System.Linq;
@@ -38,11 +38,19 @@ public partial class NodesEndpoint : OLabEndpoint
   /// ReadAsync simple map node, no relations
   /// </summary>
   /// <param name="context">EF DBContext</param>
-  /// <param name="id">Node Id</param>
+  /// <param name="nodeId">Node Id</param>
   /// <returns>MapNodes</returns>
-  private static Model.MapNodes GetSimple(OLabDBContext context, uint id)
+  private static MapNodes GetSimple(
+    OLabDBContext context, 
+    uint mapId,
+    uint nodeId)
   {
-    var phys = context.MapNodes.FirstOrDefault( x => x.Id == id );
+    MapNodes phys = null;
+    if ( nodeId == 0 )
+      phys = context.MapNodes.FirstOrDefault( x => x.MapId == mapId && x.TypeId == (int)MapNodes.NodeType.RootNode );
+    else
+      phys = context.MapNodes.FirstOrDefault( x => x.Id == nodeId );
+
     return phys;
   }
 
@@ -83,11 +91,11 @@ public partial class NodesEndpoint : OLabEndpoint
 
     var phys = await GetMapNodeAsync( id );
     if ( phys == null )
-      throw new OLabObjectNotFoundException( Utils.Constants.ScopeLevelNode, id );
+      throw new OLabObjectNotFoundException( Constants.ScopeLevelNode, id );
 
     // test if user has access to map.
-    if ( !await auth.HasAccessAsync( IOLabAuthorization.AclBitMaskWrite, Utils.Constants.ScopeLevelNode, id ) )
-      throw new OLabUnauthorizedException( Utils.Constants.ScopeLevelNode, id );
+    if ( !await auth.HasAccessAsync( IOLabAuthorization.AclBitMaskWrite, Constants.ScopeLevelNode, id ) )
+      throw new OLabUnauthorizedException( Constants.ScopeLevelNode, id );
 
     var builder = new ObjectMapper.MapNodesFullMapper(
         GetLogger(),
@@ -109,13 +117,14 @@ public partial class NodesEndpoint : OLabEndpoint
   /// <returns></returns>
   public async Task<MapNodeLinksPostResponseDto> PostLinkAsync(
     IOLabAuthorization auth,
+    uint mapId,
     uint nodeId,
     MapNodeLinksPostDataDto data
   )
   {
     GetLogger().LogInformation( $"{auth.OLabUser.Id}: NodesEndpoint.PostLinkAsync" );
 
-    var node = GetSimple( GetDbContext(), nodeId );
+    var node = GetSimple( GetDbContext(), mapId, nodeId );
     if ( node == null )
       throw new OLabObjectNotFoundException( Constants.ScopeLevelNode, nodeId );
 

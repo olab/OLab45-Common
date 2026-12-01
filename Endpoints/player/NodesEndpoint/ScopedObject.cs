@@ -2,8 +2,8 @@ using DocumentFormat.OpenXml.Spreadsheet;
 using OLab.Access.Interfaces;
 using OLab.Api.Data.Exceptions;
 using OLab.Api.Model;
-using OLab.Api.Utils;
 using OLab.Common.Contracts;
+using OLab.Common.Utils;
 using OLab.Data;
 using System;
 using System.Collections.Generic;
@@ -15,35 +15,37 @@ namespace OLab.Api.Endpoints.Player;
 
 public partial class NodesEndpoint : OLabEndpoint
 {
-  public async Task<Dto.ScopedObjectsDto> GetScopedObjectsRawAsync(
+  //public async Task<Dto.ScopedObjectsDto> GetScopedObjectsRawAsync(
+  //  uint nodeId,
+  //  IOLabAuthorization auth,
+  //  Dictionary<string, IEnumerable<string>> headers)
+  //{
+  //  GetLogger().LogInformation( $"NodesController.GetScopedObjectsRawAsync(uint nodeId={nodeId})" );
+  //  return await GetScopedObjectsAsync( nodeId, auth, headers, false );
+  //}
+
+  public async Task<Dto.ScopedObjectsDto> GetScopedObjectsAsync(
+    uint mapId,
     uint nodeId,
     IOLabAuthorization auth,
     Dictionary<string, IEnumerable<string>> headers)
   {
-    GetLogger().LogInformation( $"NodesController.GetScopedObjectsRawAsync(uint nodeId={nodeId})" );
-    return await GetScopedObjectsAsync( nodeId, auth, headers, false );
+    GetLogger().LogInformation( $"NodesController.GetScopedObjectsAsync(uint mapId={mapId}, uint nodeId={nodeId})" );
+    return await GetScopedObjectsAsync( mapId, nodeId, auth, headers, true );
   }
 
   public async Task<Dto.ScopedObjectsDto> GetScopedObjectsAsync(
+    uint mapId,
     uint nodeId,
-    IOLabAuthorization auth,
-    Dictionary<string, IEnumerable<string>> headers)
-  {
-    GetLogger().LogInformation( $"NodesController.GetScopedObjectsAsync(uint nodeId={nodeId})" );
-    return await GetScopedObjectsAsync( nodeId, auth, headers, true );
-  }
-
-  public async Task<Dto.ScopedObjectsDto> GetScopedObjectsAsync(
-    uint id,
     IOLabAuthorization auth,
     Dictionary<string, IEnumerable<string>> headers,
     bool enableWikiTranslation)
   {
-    GetLogger().LogInformation( $"NodesController.GetScopedObjectsAsync(uint nodeId={id})" );
+    GetLogger().LogInformation( $"NodesController.GetScopedObjectsAsync(uint mapId={mapId}, uint nodeId={nodeId})" );
 
-    var node = GetSimple( GetDbContext(), id );
+    var node = GetSimple( GetDbContext(), mapId, nodeId );
     if ( node == null )
-      throw new OLabObjectNotFoundException( Utils.Constants.ScopeLevelNode, id );
+      throw new OLabObjectNotFoundException( Constants.ScopeLevelNode, nodeId );
 
     var phys = new ScopedObjects(
       GetLogger(),
@@ -56,9 +58,9 @@ public partial class NodesEndpoint : OLabEndpoint
     phys.ConstantsPhys.Add( new SystemConstants
     {
       Id = 0,
-      Name = Utils.Constants.ReservedConstantNodeId,
+      Name = Constants.ReservedConstantNodeId,
       ImageableId = node.Id,
-      ImageableType = Utils.Constants.ScopeLevelNode,
+      ImageableType = Constants.ScopeLevelNode,
       IsSystem = 1,
       Value = Encoding.ASCII.GetBytes( node.Id.ToString() )
     } );
@@ -66,9 +68,9 @@ public partial class NodesEndpoint : OLabEndpoint
     phys.ConstantsPhys.Add( new SystemConstants
     {
       Id = 0,
-      Name = Utils.Constants.ReservedConstantNodeName,
+      Name = Constants.ReservedConstantNodeName,
       ImageableId = node.Id,
-      ImageableType = Utils.Constants.ScopeLevelNode,
+      ImageableType = Constants.ScopeLevelNode,
       IsSystem = 1,
       Value = Encoding.UTF8.GetBytes( node.Title )
     } );
@@ -76,9 +78,9 @@ public partial class NodesEndpoint : OLabEndpoint
     phys.ConstantsPhys.Add( new SystemConstants
     {
       Id = 0,
-      Name = Utils.Constants.ReservedConstantSystemTime,
+      Name = Constants.ReservedConstantSystemTime,
       ImageableId = 1,
-      ImageableType = Utils.Constants.ScopeLevelNode,
+      ImageableType = Constants.ScopeLevelNode,
       IsSystem = 1,
       Value = Encoding.ASCII.GetBytes( DateTime.UtcNow.ToString() + " UTC" )
     } );
