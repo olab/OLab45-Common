@@ -4,10 +4,11 @@ using Microsoft.AspNetCore.Mvc.TagHelpers;
 using Microsoft.EntityFrameworkCore;
 using OLab.Access;
 using OLab.Access.Interfaces;
-using OLab.Common.Exceptions;
 using OLab.Api.Data.Exceptions;
 using OLab.Api.Dto;
 using OLab.Api.Model;
+using OLab.Api.ObjectMapper;
+using OLab.Common.Exceptions;
 using OLab.Common.Utils;
 using System;
 using System.Collections.Generic;
@@ -63,37 +64,34 @@ public partial class MapsEndpoint : OLabEndpoint
 
     UpdateNodeCountCounter();
 
-    nodeDto.DynamicObjects = await GetDynamicScopedObjectsTranslatedAsync( auth, mapId, nodeDto.Id.Value );
+    nodeDto.DynamicObjects = await GetDynamicScopedObjectsTranslatedAsync(
+        auth,
+        mapId,
+        nodeDto.Id.Value );
 
-    //if ( body.IsEmpty() && (nodeDto.TypeId == 1) )
-    // requested a root node, so return an initial set of dynamic objects
-    if ( body.IsEmpty() )
-      nodeDto.DynamicObjects = await GetDynamicScopedObjectsRawAsync(
-          auth,
-          mapId,
-          nodeDto.Id.Value );
-    else
-    {
-      // apply any node open counter actions
-      await ProcessOnNodeOpenActions( body, nodeDto );
+    // apply any node open counter actions
+    await ProcessOnNodeOpenActions( nodeDto.Id.Value, nodeDto.DynamicObjects.Counters );
 
-      // update any server-level counters
-      await UpdateServerCounters( body );
-
-      nodeDto.DynamicObjects.Counters = body.Counters;
-    }
+    // update any server-level counters
+    await UpdateServerCounters( body );
 
     await GetDbContext().SaveChangesAsync();
 
-    ApplyNewSession( auth, mapId, nodeDto.Id.Value, body, nodeDto );
+    ApplyNewSession( auth, mapId, nodeDto.Id.Value, body.NewPlay, nodeDto );
     UpdateNodesVisited( body, nodeDto );
 
+    // ensure list is sorted by name, so that the checksum is consistent across calls
+    nodeDto.DynamicObjects.Counters = nodeDto.DynamicObjects.Counters.OrderBy( x => x.Name ).ToList();
     nodeDto.DynamicObjects.RefreshChecksum();
 
     return nodeDto;
   }
 
-  private static async Task<List<MapNodeLinksDto>> ProcessFilteredLinks(IOLabAuthorization auth, DynamicScopedObjectsDto body, MapsNodesFullRelationsDto nodeDto, IList<MapNodes> nodesPhys)
+  private static async Task<List<MapNodeLinksDto>> ProcessFilteredLinks(
+    IOLabAuthorization auth,
+    DynamicScopedObjectsDto body,
+    MapsNodesFullRelationsDto nodeDto,
+    IList<MapNodes> nodesPhys)
   {
     var filteredLinks = new List<MapNodeLinksDto>();
     foreach ( var mapNodeLink in nodeDto.MapNodeLinks )
@@ -120,22 +118,32 @@ public partial class MapsEndpoint : OLabEndpoint
     return filteredLinks;
   }
 
-  private async Task ProcessOnNodeOpenActions(DynamicScopedObjectsDto body, MapsNodesFullRelationsDto nodeDto)
+  private async Task ProcessOnNodeOpenActions(
+    uint nodeId,
+    List<CountersDto> dtos)
   {
     var newCounters = await ProcessNodeOpenCountersAsync(
-      nodeDto.Id.Value,
-      body.Counters.Where( x => x.ImageableType == Constants.ScopeLevelMap ).ToList() );
+      nodeId,
+      dtos.Where( x => x.ImageableType == Constants.ScopeLevelMap ).ToList() );
 
     // update body counter with any that might have just changed
     foreach ( var newCounter in newCounters )
     {
-      var targetCounter =
-        body.Counters.FirstOrDefault( x => x.Id == newCounter.Id );
+      var targetDto =
+        dtos.FirstOrDefault( x => x.Id == newCounter.Id );
 
-      if ( targetCounter != null )
+      if ( targetDto != null )
       {
-        targetCounter.SetValue( newCounter.Value );
-        targetCounter.UpdatedAt = DateTime.UtcNow;
+        var targetPhys = await GetDbContext().SystemCounters.FirstOrDefaultAsync( x => x.Id == targetDto.Id );
+        if ( targetPhys != null )
+        {
+          targetPhys.Value = Encoding.ASCII.GetBytes( newCounter.Value );
+          targetPhys.UpdatedAt = DateTime.UtcNow;
+          GetDbContext().SystemCounters.Update( targetPhys );
+
+          targetDto.Value = newCounter.Value;
+          targetDto.UpdatedAt = DateTime.UtcNow;
+        }
       }
     }
   }
@@ -169,7 +177,12 @@ public partial class MapsEndpoint : OLabEndpoint
       dto.DynamicObjects.NodesVisited.Add( dto.Id.Value );
   }
 
-  private void ApplyNewSession(IOLabAuthorization auth, uint mapId, uint nodeId, DynamicScopedObjectsDto body, MapsNodesFullRelationsDto dto)
+  private void ApplyNewSession(
+    IOLabAuthorization auth,
+    uint mapId,
+    uint nodeId,
+    bool newPlay,
+    MapsNodesFullRelationsDto dto)
   {
     var session = OLabSession.CreateInstance(
       GetLogger(),
@@ -179,7 +192,7 @@ public partial class MapsEndpoint : OLabEndpoint
     session.SetMapId( mapId );
 
     // if browser signals a new play, then start a new session
-    if ( body.NewPlay )
+    if ( newPlay )
       session.OnStartSession();
 
     dto.ContextId = session.GetSessionId();

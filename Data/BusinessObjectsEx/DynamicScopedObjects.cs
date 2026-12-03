@@ -73,7 +73,6 @@ public class DynamicScopedObjects
     scopedObjects = await phys.LoadScopedObjectsFromDatabaseAsync( Constants.ScopeLevelNode, nodeId );
     NodeCounters = scopedObjects.CountersPhys;
 
-    await ProcessNodeCounters( MapCounters );
   }
 
   /// <summary>
@@ -89,7 +88,7 @@ public class DynamicScopedObjects
       (x.ImageableType == Constants.ScopeLevelNode) &&
       (x.OperationType == "open") ).ToListAsync();
 
-    GetLogger().LogDebug( $"Found {counterActions.Count} counterActions records for node {nodeId} " );
+    GetLogger().LogInformation( $"Found {counterActions.Count} counterActions records for node {nodeId} " );
 
     foreach ( var counterAction in counterActions )
     {
@@ -101,7 +100,7 @@ public class DynamicScopedObjects
         GetLogger().LogDebug( $"Updated counter '{phys.Name}' ({phys.Id}) with function '{counterAction.Expression}'. now = {phys.Value}" );
     }
 
-    return physList;
+    return physList.OrderBy( x => x.Name ).ToList();
   }
 
 }

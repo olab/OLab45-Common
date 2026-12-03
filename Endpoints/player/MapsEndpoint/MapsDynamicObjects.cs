@@ -85,6 +85,7 @@ public partial class MapsEndpoint : OLabEndpoint
       GetLogger(),
       GetDbContext(),
       GetWikiProvider(), serverId, node.MapId, node.Id );
+
     await phys.GetDynamicScopedObjectsAsync();
 
     var builder = new ObjectMapper.DynamicScopedObjects(
@@ -96,7 +97,7 @@ public partial class MapsEndpoint : OLabEndpoint
     return dto;
   }
 
-  private async Task<IList<CountersDto>> ProcessNodeOpenCountersAsync(uint nodeId, IList<CountersDto> orgDtoList)
+  private async Task<IList<CountersDto>> ProcessNodeOpenCountersAsync(uint nodeId, IList<CountersDto> targetCounters)
   {
     var newDtoList = new List<CountersDto>();
     var node = await _nodesReaderWriter.GetNodeAsync( nodeId );
@@ -113,10 +114,11 @@ public partial class MapsEndpoint : OLabEndpoint
 
     foreach ( var counterAction in counterActions )
     {
-      var dto = orgDtoList.FirstOrDefault( x => x.Id == counterAction.CounterId );
-      if ( dto == null )
-        GetLogger().LogError( $"Enable to lookup counter {counterAction.CounterId} in action {counterAction.Id}" );
+      GetLogger().LogInformation( $"Processing counter action {counterAction.Id} {counterAction.Counter.Name} => '{counterAction.Expression}'" );
 
+      var dto = targetCounters.FirstOrDefault( x => x.Id == counterAction.CounterId );
+      if ( dto == null )
+        GetLogger().LogError( $"Enable to lookup counter {counterAction.Counter.Name} in target counters" );
       else
       {
         // convert to physical object so we can use the counterActions code
@@ -129,7 +131,7 @@ public partial class MapsEndpoint : OLabEndpoint
         if ( counterAction.ApplyFunctionToCounter( phys ) )
         {
           // remove original counter from list
-          orgDtoList.Remove( dto );
+          targetCounters.Remove( dto );
 
           dto = new ObjectMapper.CounterMapper(
             GetLogger(),
@@ -138,7 +140,7 @@ public partial class MapsEndpoint : OLabEndpoint
           GetLogger().LogInformation( $"Updated counter '{dto.Name}' ({dto.Id}) with function '{counterAction.Expression}'. now = {dto.Value}" );
 
           // add updated counter back to list
-          orgDtoList.Add( dto );
+          targetCounters.Add( dto );
         }
 
         newDtoList.Add( dto );

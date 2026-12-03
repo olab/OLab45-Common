@@ -74,9 +74,9 @@ public class DynamicScopedObjectsDto
     NodesVisited = new List<uint>();
   }
 
-  public bool IsEmpty()
+  public bool HasCounterPayload()
   {
-    return Counters.Count == 0;
+    return Counters.Count > 0;
   }
 
   /// <summary>
@@ -85,7 +85,7 @@ public class DynamicScopedObjectsDto
   /// <returns>true/false</returns>
   public bool IsValid()
   {
-    if ( IsEmpty() )
+    if ( !HasCounterPayload() )
       return true;
 
     var expectedCheckSum = GenerateChecksum();
@@ -170,7 +170,7 @@ public class DynamicScopedObjectsDto
   {
     var message = $"{prefix}{Environment.NewLine}";
 
-    if ( IsEmpty() )
+    if ( !HasCounterPayload() )
     {
       message += $"IsEmpty{Environment.NewLine}";
       return;
