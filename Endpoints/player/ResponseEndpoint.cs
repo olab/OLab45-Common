@@ -71,8 +71,9 @@ public partial class ResponseEndpoint : OLabEndpoint
         // update counter in response dto
         body.DynamicObjects.UpdateCounter( GetLogger(), counterDto );
 
-        // if a server-level counter value has changed, write it to db
-        if ( dbCounter.ImageableType == Constants.ScopeLevelServer )
+        // if a map or server-level counter value has changed, write it to db
+        if ( (dbCounter.ImageableType == Constants.ScopeLevelServer) ||
+             (dbCounter.ImageableType == Constants.ScopeLevelMap) )
         {
           dbCounter.ValueFromNumber( counterDto.ValueAsNumber() );
           GetDbContext().SystemCounters.Update( dbCounter );
