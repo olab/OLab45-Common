@@ -55,7 +55,7 @@ public class DynamicScopedObjectsDto
   public bool NewPlay { get; set; }
 
   [JsonProperty( "updatedAt" )]
-  public DateTime UpdatedAt { get; private set; }
+  public DateTime? UpdatedAt { get; set; }
 
   [JsonProperty( "checksum" )]
   public string Checksum { get; set; }
