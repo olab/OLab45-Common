@@ -237,9 +237,6 @@ public partial class MapsEndpoint : OLabEndpoint
         throw new OLabGeneralException( $"map {mapId} has no root node" );
     }
 
-    if ( hideHidden )
-      dto.MapNodeLinks = dto.MapNodeLinks.Where( x => !x.IsHidden ).ToList();
-
     return dto;
   }
 
